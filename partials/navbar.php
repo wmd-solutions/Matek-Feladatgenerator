@@ -12,6 +12,12 @@
         </div>
         <div class="col-md-6 text-md-end mt-2 mt-md-0 d-flex justify-content-md-end align-items-center gap-3">
             
+            <!-- Pontgyűjtő ProjectStore Badge -->
+            <div id="project-store-badge" class="badge bg-warning text-dark px-3 py-2 rounded-pill shadow-sm fs-6 d-flex align-items-center gap-2 border border-warning-subtle" title="Összegyűjtött pontjaid">
+                <i class="fas fa-star text-dark"></i>
+                <span id="store-user-points" class="fw-bold">0</span> <small class="text-uppercase fw-bold" style="font-size: 0.65rem;">pont</small>
+            </div>
+
             <?php if ($aktualis_feladat !== 'dashboard'): ?>
                 <span class="fs-5 fw-bold d-none d-lg-inline"><?php echo htmlspecialchars($oldal_cim); ?></span>
                 <a href="?tipus=dashboard" class="btn btn-light fw-bold text-primary shadow-sm">

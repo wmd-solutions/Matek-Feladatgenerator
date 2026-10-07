@@ -2,7 +2,7 @@
 /*
  * Fájl: partials/init.php
  * Funkció: Közös változók inicializálása, kérések feldolgozása, és a megfelelő feladat modul betöltése.
- * Utolsó módosítás: 2026. május 07. 20:45:00
+ * Utolsó módosítás: 2026. szeptember 17. 16:55:00
  */
 
 // PHP 8.3 környezet
@@ -11,8 +11,8 @@ header('Content-Type: text/html; charset=utf-8');
 $mappa = 'feladatok/';
 $aktualis_feladat = isset($_GET['tipus']) ? $_GET['tipus'] : 'dashboard';
 
-// Engedélyezett feladatok listája (Küldetések a Dashboardhoz)
-// MÓDOSÍTÁS: Matematikai Keresztrejtvény hozzáadása
+// Engedélyezett feladatok listája
+// MÓDOSÍTÁS: Óvodás feladatok hozzáadása
 $engedelyezett_feladatok = [
     'osszeadas'       => 'Több tényezős összeadás',
     'osztas'          => 'Maradékos osztás',
@@ -26,7 +26,10 @@ $engedelyezett_feladatok = [
     'labirintus_c'    => 'Labirintus (Akkumulátor)',
     'keresztrejtveny' => 'Matek Keresztrejtvény',
     'ora'             => 'Óra gyakorlás',
-    'blokkprogram'    => 'Blokkprogramozás'
+    'blokkprogram'    => 'Blokkprogramozás',
+    'pontosszekoto'   => 'Pontösszekötő (Másolás)',
+    'vonalvezetes'    => 'Vonalvezetés (Kézügyesség)',
+    'szamolokez'      => 'Kézjelek & Számolás (Óvoda)'
 ];
 
 if ($aktualis_feladat !== 'dashboard' && !array_key_exists($aktualis_feladat, $engedelyezett_feladatok)) {
@@ -50,6 +53,9 @@ $funkcio_tamogatas = [
     'keresztrejtveny' => ['nehezebb' => true,  'szuper_konnyu' => true],
     'ora'             => ['nehezebb' => true,  'szuper_konnyu' => true],
     'blokkprogram'    => ['nehezebb' => true,  'szuper_konnyu' => true],
+    'pontosszekoto'   => ['nehezebb' => false, 'szuper_konnyu' => false], // Csak pontrács méret
+    'vonalvezetes'    => ['nehezebb' => true,  'szuper_konnyu' => true],  // Szuper könnyű = Elnyújtott vonalak, Nehezített = Hullám és csúcsos vegyesen
+    'szamolokez'      => ['nehezebb' => true,  'szuper_konnyu' => true],  // 1 kéz vs 2 kéz / színezés vs halmazképzés
 ];
 
 $tamogatja_nehezebb = false;
