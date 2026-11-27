@@ -1,0 +1,27 @@
+{
+"name": "matek/kuldetes-generator",
+"description": "Sokszínű, automatikusan bővíthető matematikai feladatgenerátor (PHP 8.5, keretrendszer- és build-mentes architektúra)",
+"type": "project",
+"license": "MIT",
+"require": {
+"php": ">=8.5",
+"ext-json": "",
+"ext-mbstring": "",
+"ext-pdo": "",
+"ext-session": ""
+},
+"suggest": {
+"ext-pdo_sqlite": "Szükséges a nulla-konfigurációs SQLite adatbázis módhoz",
+"ext-pdo_mysql": "Szükséges az ispmanager / MariaDB / MySQL adatbázis módhoz",
+"ext-curl": "Ajánlott a gyorsabb Gemini API HTTP hívásokhoz"
+},
+"autoload": {
+"psr-4": {
+"App\": "src/"
+}
+},
+"config": {
+"optimize-autoloader": true,
+"sort-packages": true
+}
+}

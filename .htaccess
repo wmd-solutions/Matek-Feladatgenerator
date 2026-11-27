@@ -1,0 +1,45 @@
+# =============================================================================
+# Mentési útvonal: .htaccess
+# Funkció: Apache Front Controller útválasztás (alkönyvtár-kompatibilis)
+#          és érzékeny mappák / fájlok közvetlen HTTP elérésének tiltása (403).
+# =============================================================================
+
+Options -Indexes
+ServerSignature Off
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Rejtett fájlok, naplók, SQL sémák és érzékeny konfigurációk közvetlen tiltása
+<FilesMatch "^(\.env|\.git|composer\.(json|lock)|ARCHITECTURE\.md|.*\.(sqlite|sqlite3|log|sql|lock))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Belső könyvtárak szigorú HTTP 403 tiltása (alkönyvtáras telepítésnél is)
+    RewriteRule ^(config|storage|src|templates|database|worksheets|vendor)(/|$) - [F,L]
+
+    # A telepítő közvetlenül elérhető marad, amíg nem törlik
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^install\.php$ - [L]
+
+    # Statikus assetek (CSS, JS, képek, fontok) közvetlen kiszolgálása
+    RewriteCond %{REQUEST_URI} /assets/ [OR]
+    RewriteCond %{REQUEST_FILENAME} \.(css|js|mjs|svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf)$ [NC]
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
+
+    # Minden egyéb kérést (beleértve a /api/... végpontokat) az index.php kezel
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

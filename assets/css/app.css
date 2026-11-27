@@ -1,0 +1,575 @@
+/* =============================================================================
+ * Mentési útvonal: assets/css/app.css
+ * Funkció: Sötét/Világos glassmorphism felület, interaktív matematikai és
+ *          óvodás feladatkomponensek, totózás elleni állapotjelzők és A4 nyomtatás.
+ * ============================================================================= */
+
+:root {
+    --bg-main: #f1f5f9;
+    --bg-accent: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --panel-bg: rgba(255, 255, 255, 0.88);
+    --panel-border: rgba(148, 163, 184, 0.35);
+    --card-bg-1: #ffffff;
+    --card-bg-2: #f8fafc;
+    --card-border: #cbd5e1;
+    --worksheet-bg: #ffffff;
+    --row-zebra: rgba(15, 23, 42, 0.03);
+    --maze-wall: #cbd5e1;
+}
+
+html.dark {
+    --bg-main: #060913;
+    --bg-accent: #0f172a;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --panel-bg: rgba(15, 23, 42, 0.78);
+    --panel-border: rgba(148, 163, 184, 0.16);
+    --card-bg-1: #111827;
+    --card-bg-2: #1e293b;
+    --card-border: #334155;
+    --worksheet-bg: #0f172a;
+    --row-zebra: rgba(255, 255, 255, 0.03);
+    --maze-wall: #334155;
+}
+
+body {
+    background: radial-gradient(circle at top right, var(--bg-accent) 0%, var(--bg-main) 70%);
+    color: var(--text-main);
+}
+
+.app-heading-text { color: var(--text-main); }
+.app-muted-text { color: var(--text-muted); }
+
+.glass-panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--panel-border);
+}
+
+html:not(.dark) .glass-panel input:not(.answer-box),
+html:not(.dark) .glass-panel select,
+html:not(.dark) .glass-panel textarea {
+    background-color: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
+html:not(.dark) .glass-panel label,
+html:not(.dark) .glass-panel .text-slate-300 {
+    color: #334155;
+}
+
+.glass-worksheet-card {
+    background: var(--worksheet-bg);
+    border: 1px solid var(--card-border);
+}
+
+.mode-toggle-label:has(input:checked),
+.mode-toggle-label.is-checked {
+    background: rgba(6, 182, 212, 0.22);
+    border-color: #22d3ee !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 15px rgba(34, 211, 238, 0.25);
+}
+html:not(.dark) .mode-toggle-label:has(input:checked),
+html:not(.dark) .mode-toggle-label.is-checked {
+    background: #0284c7;
+    color: #ffffff !important;
+}
+
+/* --- KÜLDETÉSVÁLASZTÓ KÁRTYÁK --- */
+.game-card {
+    background: linear-gradient(145deg, var(--card-bg-1), var(--card-bg-2));
+    border: 1.5px solid var(--card-border);
+    position: relative;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.25s ease, box-shadow 0.25s ease;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+}
+.game-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #22d3ee, #3b82f6, #a855f7);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+.game-card:hover {
+    transform: translateY(-6px);
+    border-color: #22d3ee;
+    box-shadow: 0 20px 35px -10px rgba(34, 211, 238, 0.22);
+}
+.game-card:hover::before { opacity: 1; }
+
+.game-card-header {
+    border-bottom: 1px solid var(--card-border);
+    background: rgba(148, 163, 184, 0.06);
+    color: var(--text-main);
+}
+.game-card-footer {
+    border-top: 1px solid var(--card-border);
+    background: rgba(148, 163, 184, 0.08);
+}
+.play-btn {
+    color: #22d3ee;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+html:not(.dark) .play-btn { color: #0284c7; }
+
+.mini-preview {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-main);
+    text-align: center;
+}
+.mini-box {
+    display: inline-block;
+    width: 34px;
+    height: 34px;
+    border: 2px dashed #22d3ee;
+    border-radius: 6px;
+    vertical-align: middle;
+    background: rgba(34, 211, 238, 0.08);
+    margin: 0 4px;
+    transition: all 0.25s ease;
+}
+.game-card:hover .mini-box {
+    border-style: solid;
+    background: rgba(34, 211, 238, 0.22);
+}
+.mini-maze {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    width: 68px;
+    height: 68px;
+    margin: 0 auto;
+}
+.mini-maze div { background: var(--maze-wall); border-radius: 4px; transition: all 0.35s ease; }
+.game-card:hover .mini-maze .path { background: #10b981; box-shadow: 0 0 8px #10b981; }
+.game-card:hover .mini-maze .start { background: #22d3ee; box-shadow: 0 0 8px #22d3ee; }
+.game-card:hover .mini-maze .target { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+
+/* --- ÁLTALÁNOS FELADATLAP ÉS VÁLASZMEZŐ (.answer-box) STÍLUSOK --- */
+.problem {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-main);
+}
+.problem-row {
+    padding: 10px 8px;
+    margin-bottom: 6px;
+    border-radius: 10px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+.problem-row:nth-child(even) {
+    background-color: var(--row-zebra);
+}
+
+.answer-box {
+    width: 64px;
+    border: none;
+    border-bottom: 2.5px solid #64748b;
+    border-radius: 6px 6px 0 0;
+    text-align: center;
+    font-weight: 800;
+    font-size: 1.2rem;
+    padding: 3px 4px;
+    background-color: rgba(148, 163, 184, 0.12);
+    color: var(--text-main);
+    -moz-appearance: textfield;
+    transition: all 0.2s ease;
+}
+.answer-box:focus {
+    outline: none;
+    border-bottom-color: #22d3ee;
+    background-color: rgba(34, 211, 238, 0.12);
+}
+.answer-box::-webkit-outer-spin-button,
+.answer-box::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.answer-box.hiba {
+    border-color: #ef4444 !important;
+    background-color: rgba(239, 68, 68, 0.2) !important;
+    color: #fca5a5 !important;
+}
+html:not(.dark) .answer-box.hiba {
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
+}
+.answer-box.megoldas {
+    border-color: #10b981 !important;
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    color: #6ee7b7 !important;
+}
+html:not(.dark) .answer-box.megoldas {
+    background-color: #dcfce7 !important;
+    color: #166534 !important;
+}
+
+/* Totózás elleni állapotok: Kitöltetlen figyelmeztetés és Iránytű módú zárolt helyes válasz */
+.answer-box.kitoltetlen {
+    border-bottom: 2.5px dashed #f59e0b !important;
+    background-color: rgba(245, 158, 11, 0.16) !important;
+}
+.answer-box.helyes-zarolt {
+    border-bottom: 2.5px solid #10b981 !important;
+    background-color: rgba(16, 185, 129, 0.16) !important;
+    color: #34d399 !important;
+    cursor: default;
+}
+html:not(.dark) .answer-box.helyes-zarolt {
+    background-color: #ecfdf5 !important;
+    color: #047857 !important;
+}
+
+.unanswered-warn {
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.32) !important;
+}
+.helyes-zarolt-wrap,
+.mc-task-card.helyes-zarolt {
+    border-color: #10b981 !important;
+    box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.28) !important;
+}
+.mc-opt-btn.is-eliminated {
+    opacity: 0.42 !important;
+    text-decoration: line-through;
+    border-color: rgba(239, 68, 68, 0.5) !important;
+    background: rgba(239, 68, 68, 0.08) !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+.mc-opt-btn.is-eliminated .mc-opt-letter {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+}
+
+/* --- KERESZTREJTVÉNY --- */
+.cw-container { display: flex; justify-content: center; margin-bottom: 1.5rem; overflow-x: auto; padding: 8px; }
+.cw-grid { display: grid; gap: 4px; }
+.cw-cell { display: flex; justify-content: center; align-items: center; font-size: 1.15rem; font-weight: 800; }
+.cw-num {
+    border: 2px solid #475569;
+    background: var(--card-bg-1);
+    color: var(--text-main);
+    border-radius: 8px;
+}
+.cw-op { color: var(--text-muted); font-size: 1.3rem; }
+.cw-empty { background: transparent; }
+.cw-num .answer-box {
+    width: 100%; height: 100%; border: none !important; border-radius: 6px;
+    background: rgba(34, 211, 238, 0.08); padding: 0; margin: 0; font-size: 1.1rem;
+}
+
+/* --- ÓRA GYAKORLÁS --- */
+.clock-svg { width: 138px; height: 138px; flex-shrink: 0; }
+.clock-face { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; }
+.clock-face-inner { fill: none; stroke: #e2e8f0; stroke-width: 1; }
+.clock-number { font-size: 22px; font-weight: 800; fill: #0f172a; font-family: sans-serif; }
+.clock-tick { stroke: #0f172a; stroke-width: 2.2; stroke-linecap: round; }
+.clock-tick-min { stroke: #94a3b8; stroke-width: 1; stroke-linecap: round; }
+.clock-hand-hour { stroke: #0f172a; stroke-width: 4.2; stroke-linecap: round; }
+.clock-hand-minute { stroke: #0284c7; stroke-width: 2.8; stroke-linecap: round; }
+.clock-center { fill: #0f172a; }
+.clock-center-dot { fill: #ffffff; }
+
+html.dark .clock-face { fill: #1e293b; stroke: #475569; }
+html.dark .clock-face-inner { stroke: #334155; }
+html.dark .clock-number { fill: #f1f5f9; }
+html.dark .clock-tick { stroke: #f1f5f9; }
+html.dark .clock-tick-min { stroke: #64748b; }
+html.dark .clock-hand-hour { fill: #f1f5f9; stroke: #f1f5f9; }
+html.dark .clock-hand-minute { stroke: #38bdf8; }
+html.dark .clock-center { fill: #f1f5f9; }
+html.dark .clock-center-dot { fill: #1e293b; }
+
+.digital-display {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 1.35rem;
+    font-weight: 800;
+    background: #090d16;
+    color: #10b981;
+    padding: 6px 14px;
+    border-radius: 10px;
+    letter-spacing: 3px;
+    border: 2px solid #334155;
+    box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.18);
+}
+
+/* --- LABIRINTUSOK (A, B, C) --- */
+.maze-grid { margin: 0 auto 1.25rem auto; max-width: 100%; }
+.maze-cell {
+    border: 2px solid #475569;
+    border-radius: 10px;
+    text-align: center;
+    background-color: var(--card-bg-1);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 78px;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.maze-cell:hover { transform: scale(1.02); border-color: #22d3ee; }
+.maze-entry {
+    font-size: 1.1rem;
+    font-weight: 800;
+    border-bottom: 1px dashed #64748b;
+    padding: 3px 4px;
+    background: rgba(148, 163, 184, 0.1);
+    color: #38bdf8;
+}
+html:not(.dark) .maze-entry { color: #0369a1; }
+.maze-entry.is-start { background: #0f172a !important; color: #ffffff !important; border-bottom: none; font-size: 0.9rem; }
+.maze-entry.is-goal, .maze-math.is-goal { background: #059669 !important; color: #ffffff !important; }
+.maze-math {
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 8px 4px;
+    flex-grow: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.maze-cell.user-selected {
+    background-color: rgba(14, 165, 233, 0.22) !important;
+    border-color: #0ea5e9 !important;
+    box-shadow: 0 0 12px rgba(14, 165, 233, 0.35);
+}
+.maze-cell.hiba {
+    background-color: rgba(239, 68, 68, 0.25) !important;
+    border-color: #ef4444 !important;
+}
+body.show-solutions .maze-cell[data-is-path="1"] {
+    background-color: rgba(16, 185, 129, 0.25) !important;
+    border-color: #10b981 !important;
+}
+
+/* --- BLOKKPROGRAMOZÁS (CODE.ORG STÍLUS) --- */
+.bp-wrap { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.bp-maze-container { background: var(--card-bg-2); padding: 14px; border-radius: 14px; border: 1.5px solid var(--card-border); }
+.bp-maze-grid { display: grid; gap: 2px; background: #475569; padding: 4px; border-radius: 8px; position: relative; }
+.bp-cell { width: 55px; height: 55px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 800; position: relative; }
+.bp-cell.wall { background: #2e7d32; background-image: radial-gradient(#4caf50 15%, transparent 16%); background-size: 10px 10px; }
+.bp-cell.path { background: #cbd5e1; color: #0f172a; }
+html.dark .bp-cell.path { background: #334155; color: #f8fafc; }
+.bp-cell.start { background: #facc15; color: #0f172a; font-size: 0.7rem; }
+.bp-cell.goal { background: #ef4444; color: #fff; font-size: 1.45rem; }
+.bp-cell.trap { background: #9333ea; color: #fff; font-size: 1.25rem; }
+
+.bp-robot {
+    position: absolute; width: 45px; height: 45px; border-radius: 9999px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; z-index: 10; transition: transform 0.3s ease, left 0.38s ease, top 0.38s ease;
+}
+.bp-robot.facing-up { transform: rotate(-45deg) !important; }
+.bp-robot.facing-right { transform: rotate(45deg) !important; }
+.bp-robot.facing-down { transform: rotate(135deg) !important; }
+.bp-robot.facing-left { transform: rotate(225deg) !important; }
+
+.shake-anim { animation: roboshake 0.4s ease-in-out; }
+@keyframes roboshake {
+    0%, 100% { translate: 0 0; }
+    25% { translate: -4px 2px; }
+    50% { translate: 4px -2px; }
+    75% { translate: -3px -1px; }
+}
+
+.bp-editor { flex: 1; min-width: 300px; display: flex; gap: 14px; flex-wrap: wrap; }
+.bp-toolbox { flex: 0 0 185px; background: rgba(15, 23, 42, 0.45); border: 2px dashed #64748b; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.bp-workspace { flex: 1; min-width: 240px; min-height: 360px; background: rgba(15, 23, 42, 0.35); border: 2px solid var(--card-border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.bp-workspace.drag-over, .loop-body.drag-over { border-color: #22d3ee; background: rgba(34, 211, 238, 0.1); }
+
+.bp-block-item {
+    display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 8px;
+    font-size: 0.88rem; font-weight: 700; color: #fff; cursor: grab; user-select: none;
+    border: 1.5px solid rgba(255,255,255,0.25); box-shadow: 0 3px 0 rgba(0,0,0,0.25);
+}
+.bp-block-item.action, .bp-block-item.forward-action { background: #0284c7; }
+.bp-block-item.forward-action, .bp-block-item.loop { flex-direction: column; align-items: stretch; }
+.bp-block-item.loop { background: #db2777; }
+.bp-block-item.trap-action { background: #ea580c; }
+.loop-header { display: flex; align-items: center; gap: 6px; }
+.loop-body {
+    min-height: 32px; margin-top: 6px; margin-left: 12px; padding: 6px 8px;
+    border-left: 3px solid rgba(255,255,255,0.5); background: rgba(0,0,0,0.18); border-radius: 4px;
+    display: flex; flex-direction: column; gap: 4px;
+}
+.loop-body:empty::after { content: "Húzz ide blokkot"; font-size: 0.72rem; opacity: 0.75; font-style: italic; }
+.bp-del { margin-left: auto; width: 22px; height: 22px; border-radius: 9999px; background: rgba(0,0,0,0.3); color: #fff; font-size: 0.75rem; display: inline-flex; align-items: center; justify-content: center; }
+.bp-del:hover { background: #ef4444; }
+.repeat-num { width: 44px; padding: 1px 4px; border-radius: 5px; color: #0f172a; background: #fff; text-align: center; font-weight: 800; }
+.bp-ws-block.active-block > .bp-block-item { outline: 3px solid #facc15; outline-offset: 2px; }
+
+.bp-trap-overlay {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); z-index: 60;
+    display: flex; align-items: center; justify-content: center; backdrop-filter: blur(6px); padding: 1rem;
+}
+.bp-trap-modal {
+    background: var(--card-bg-1); border: 3px solid #f59e0b; border-radius: 20px;
+    padding: 28px; text-align: center; max-width: 420px; width: 100%; box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+}
+
+/* --- FELELETVÁLASZTÓS KÁRTYÁK (ZRÍNYI & AI ASSZISZTENS) --- */
+.mc-task-card {
+    border: 1.5px solid var(--card-border);
+    border-left: 4px solid #22d3ee;
+    border-radius: 14px;
+    padding: 16px 20px;
+    background: var(--card-bg-1);
+    page-break-inside: avoid;
+    break-inside: avoid;
+}
+.mc-task-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.mc-task-badge { font-weight: 800; color: #38bdf8; font-size: 1rem; }
+html:not(.dark) .mc-task-badge { color: #0284c7; }
+.mc-question { font-size: 1.05rem; line-height: 1.6; margin-bottom: 14px; color: var(--text-main); }
+.mc-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.mc-opt-btn {
+    display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+    border: 2px solid var(--card-border); border-radius: 10px;
+    background: var(--card-bg-2); color: var(--text-main);
+    font-weight: 600; text-align: left; cursor: pointer; transition: all 0.18s ease;
+}
+.mc-opt-btn:hover:not(:disabled) { border-color: #22d3ee; transform: translateY(-1px); }
+.mc-opt-letter {
+    width: 28px; height: 28px; border-radius: 9999px;
+    background: rgba(148, 163, 184, 0.2); font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.mc-opt-btn.selected { border-color: #0ea5e9; background: rgba(14, 165, 233, 0.18); }
+.mc-opt-btn.selected .mc-opt-letter { background: #0ea5e9; color: #ffffff; }
+.mc-opt-btn.is-correct { border-color: #10b981 !important; background: rgba(16, 185, 129, 0.2) !important; }
+.mc-opt-btn.is-correct .mc-opt-letter { background: #10b981 !important; color: #ffffff !important; }
+.mc-opt-btn.is-wrong { border-color: #ef4444 !important; background: rgba(239, 68, 68, 0.2) !important; }
+.mc-opt-btn.is-wrong .mc-opt-letter { background: #ef4444 !important; color: #ffffff !important; }
+.mc-task-card.unanswered-error { border-color: #ef4444 !important; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3); }
+
+.mc-explanation { margin-top: 12px; border: 1px solid var(--card-border); border-radius: 10px; background: rgba(15, 23, 42, 0.25); font-size: 0.92rem; }
+html:not(.dark) .mc-explanation { background: #f8fafc; }
+.mc-explanation > summary { padding: 8px 12px; cursor: pointer; font-weight: 700; color: #38bdf8; }
+html:not(.dark) .mc-explanation > summary { color: #0284c7; }
+.mc-explanation-body { padding: 10px 14px; border-top: 1px solid var(--card-border); color: var(--text-main); }
+
+/* --- ÓVODÁS PONTÖSSZEKÖTŐ, VONALVEZETŐ ÉS CERUZAPALETTA --- */
+.dot-grid circle { fill: #64748b; transition: fill 0.15s ease; }
+html.dark .dot-grid circle { fill: #94a3b8; }
+.copy-dot-node { cursor: pointer; }
+.copy-dot-node:hover { fill: #22d3ee !important; }
+.copy-dot-node.selected-dot { fill: #facc15 !important; stroke: #f59e0b; stroke-width: 3; }
+.user-drawn-line { stroke: #0ea5e9; stroke-width: 3.5; stroke-linecap: round; cursor: pointer; }
+.user-drawn-line:hover { stroke: #ef4444; }
+.user-sol-line { stroke: #10b981; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 4, 4; }
+
+.crayon-bar { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.crayon-dot {
+    width: 26px; height: 26px; border-radius: 9999px; cursor: pointer;
+    border: 2px solid transparent; transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.crayon-dot.active { transform: scale(1.22); border-color: #ffffff; box-shadow: 0 0 0 2px #0284c7; }
+.rot-0 { transform: rotate(0deg); }
+.rot-90 { transform: rotate(90deg); }
+.rot-180 { transform: rotate(180deg); }
+.rot-270 { transform: rotate(270deg); }
+.rot-flip { transform: scaleX(-1); }
+
+/* =============================================================================
+ * NYOMTATÁSI NÉZET (TISZTA FEHÉR A4 PAPÍR, TINTA- ÉS HELYTAKARÉKOS)
+ * ============================================================================= */
+@media print {
+    html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .no-print { display: none !important; }
+    main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+    .worksheet {
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        color: #000000 !important;
+    }
+    .page-break { page-break-after: always; break-after: page; }
+    .page-break:last-child { page-break-after: auto; break-after: auto; }
+    .worksheet-main-title { font-size: 1.25rem !important; margin-bottom: 10px !important; color: #000000 !important; }
+    .problem { color: #000000 !important; font-size: 1.1rem !important; }
+    .problem-row:nth-child(even) { background: transparent !important; }
+    body.print-kiemelt .problem-row:nth-child(even) {
+        background: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .answer-box {
+        background: transparent !important;
+        color: #000000 !important;
+        border-bottom: 1.5px solid #000000 !important;
+    }
+    .answer-box::placeholder { color: transparent !important; opacity: 0 !important; }
+
+    body.show-solutions .answer-box.megoldas {
+        color: #065f46 !important;
+        background: #ecfdf5 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .cw-num { border: 1.5px solid #000 !important; background: #fff !important; color: #000 !important; }
+    .cw-op { color: #000 !important; }
+
+    .clock-face { fill: #ffffff !important; stroke: #000000 !important; }
+    .clock-number { fill: #000000 !important; }
+    .clock-tick { stroke: #000000 !important; }
+    .clock-tick-min { stroke: #666666 !important; }
+    .clock-hand-hour, .clock-hand-minute { stroke: #000000 !important; }
+    .clock-center { fill: #000000 !important; }
+    .clock-center-dot { fill: #ffffff !important; }
+
+    .maze-cell { background: #ffffff !important; color: #000000 !important; border: 1px solid #000000 !important; min-height: 50px !important; }
+    .maze-entry { background: transparent !important; color: #000000 !important; border-bottom: 1px solid #888 !important; font-size: 0.85rem !important; }
+    .maze-math { color: #000000 !important; font-size: 0.88rem !important; padding: 2px !important; }
+    body.show-solutions .maze-cell[data-is-path="1"] {
+        background: #dcfce7 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .mc-task-card {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #555555 !important;
+        padding: 6px 10px !important;
+        margin-bottom: 6px !important;
+        border-radius: 6px !important;
+    }
+    .mc-task-badge, .mc-question { color: #000000 !important; font-size: 0.88rem !important; margin-bottom: 4px !important; line-height: 1.28 !important; }
+    .mc-options { grid-template-columns: repeat(5, 1fr) !important; gap: 6px !important; }
+    .mc-opt-btn { background: #ffffff !important; color: #000000 !important; border: 1px solid #777 !important; padding: 2px 6px !important; font-size: 0.8rem !important; }
+    .mc-opt-letter { width: 18px !important; height: 18px !important; font-size: 0.72rem !important; border: 1px solid #555 !important; background: #f1f5f9 !important; color: #000 !important; }
+    body:not(.show-solutions) .mc-explanation { display: none !important; }
+    body.show-solutions .mc-opt-btn.is-correct {
+        background: #dcfce7 !important;
+        border-color: #15803d !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .dot-grid circle { fill: #000000 !important; }
+    .pattern-line-seg { stroke: #000000 !important; }
+    .unanswered-warn, .helyes-zarolt-wrap, .mc-task-card.helyes-zarolt { box-shadow: none !important; }
+    .mc-opt-btn.is-eliminated { opacity: 1 !important; text-decoration: none !important; }
+}
